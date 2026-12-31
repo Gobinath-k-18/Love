@@ -56,13 +56,14 @@ function HeartIcon() {
   );
 }
 
-function WelcomeScreen({ onOpen }) {
+function WelcomeScreen({ onOpen, isOpening }) {
   return (
-    <main className="invitation-screen">
+    <main className={`invitation-screen ${isOpening ? "invitation-screen--opening" : ""}`}>
       <div className="invitation-content">
         <button
           aria-label="Tap the heart to open"
           className="heart-button"
+          disabled={isOpening}
           onClick={onOpen}
           type="button"
         >
@@ -144,9 +145,20 @@ function App() {
   const letterRef = useRef(null);
   const personalLetterRef = useRef(null);
   const endingRef = useRef(null);
-  const bloomTimer = useRef(null);
 
-  useEffect(() => () => window.clearTimeout(bloomTimer.current), []);
+  useEffect(() => {
+    if (phase === "opening") {
+      const timer = window.setTimeout(() => setPhase("bloom"), 420);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (phase === "bloom") {
+      const timer = window.setTimeout(() => setPhase("page"), 2800);
+      return () => window.clearTimeout(timer);
+    }
+
+    return undefined;
+  }, [phase]);
 
   useEffect(() => {
     if (phase !== "page") return undefined;
@@ -156,7 +168,7 @@ function App() {
       character += 1;
       setTypedTitle(loveTitle.slice(0, character));
       if (character >= loveTitle.length) window.clearInterval(timer);
-    }, 85);
+    }, 105);
 
     return () => window.clearInterval(timer);
   }, [phase]);
@@ -174,7 +186,7 @@ function App() {
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.2 },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.2 },
     );
 
     if (letterRef.current) observer.observe(letterRef.current);
@@ -192,7 +204,7 @@ function App() {
       character += 1;
       setTypedLetter(loveLetter.slice(0, character));
       if (character >= loveLetter.length) window.clearInterval(timer);
-    }, 35);
+    }, 45);
 
     return () => window.clearInterval(timer);
   }, [letterVisible]);
@@ -205,7 +217,7 @@ function App() {
       character += 1;
       setTypedPersonalLetter(personalLetter.slice(0, character));
       if (character >= personalLetter.length) window.clearInterval(timer);
-    }, 12);
+    }, 16);
 
     return () => window.clearInterval(timer);
   }, [personalLetterVisible]);
@@ -218,14 +230,13 @@ function App() {
       character += 1;
       setTypedEnding(endingTitle.slice(0, character));
       if (character >= endingTitle.length) window.clearInterval(timer);
-    }, 100);
+    }, 120);
 
     return () => window.clearInterval(timer);
   }, [endingVisible]);
 
   function openHeart() {
-    setPhase("bloom");
-    bloomTimer.current = window.setTimeout(() => setPhase("page"), 2800);
+    setPhase("opening");
   }
 
   function getPhoto(index) {
@@ -238,7 +249,9 @@ function App() {
     ));
   }
 
-  if (phase === "welcome") return <WelcomeScreen onOpen={openHeart} />;
+  if (phase === "welcome" || phase === "opening") {
+    return <WelcomeScreen isOpening={phase === "opening"} onOpen={openHeart} />;
+  }
   if (phase === "bloom") return <BloomScreen />;
 
   return (
@@ -280,7 +293,11 @@ function App() {
         </div>
       </section>
 
-      <section aria-label="A letter for you" className="letter-section" ref={letterRef}>
+      <section
+        aria-label="A letter for you"
+        className={`letter-section ${letterVisible ? "is-visible" : ""}`}
+        ref={letterRef}
+      >
         <article className="letter-card">
           <p aria-live="polite" className="letter-copy">{typedLetter}</p>
         </article>
@@ -289,7 +306,7 @@ function App() {
 
       <section
         aria-label="A personal message"
-        className="letter-section personal-letter-section"
+        className={`letter-section personal-letter-section ${personalLetterVisible ? "is-visible" : ""}`}
         ref={personalLetterRef}
       >
         <article className="letter-card personal-letter-card">
@@ -300,7 +317,11 @@ function App() {
         <p className="keep-scrolling">Keep scrolling</p>
       </section>
 
-      <section aria-label="A final message" className="ending-section" ref={endingRef}>
+      <section
+        aria-label="A final message"
+        className={`ending-section ${endingVisible ? "is-visible" : ""}`}
+        ref={endingRef}
+      >
         <div aria-hidden="true" className="heart-pattern">
           {backgroundHearts.map((heart) => <span key={heart}>♥</span>)}
         </div>
