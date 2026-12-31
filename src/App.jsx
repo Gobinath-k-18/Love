@@ -41,7 +41,7 @@ const bloomFlowers = Array.from({ length: 88 }, (_, index) => {
     left: `${column * 10 - 4}%`,
     top: `${row * 14.3 - 6}%`,
     size: `${76 + ((index * 37) % 120)}px`,
-    delay: `${(index % 9) * 32}ms`,
+    delay: `${(index % 9) * 20}ms`,
     color: flowerColors[index % flowerColors.length],
   };
 });
@@ -56,14 +56,13 @@ function HeartIcon() {
   );
 }
 
-function WelcomeScreen({ onOpen, isOpening }) {
+function WelcomeScreen({ onOpen }) {
   return (
-    <main className={`invitation-screen ${isOpening ? "invitation-screen--opening" : ""}`}>
+    <main className="invitation-screen">
       <div className="invitation-content">
         <button
           aria-label="Tap the heart to open"
           className="heart-button"
-          disabled={isOpening}
           onClick={onOpen}
           type="button"
         >
@@ -147,13 +146,8 @@ function App() {
   const endingRef = useRef(null);
 
   useEffect(() => {
-    if (phase === "opening") {
-      const timer = window.setTimeout(() => setPhase("bloom"), 420);
-      return () => window.clearTimeout(timer);
-    }
-
     if (phase === "bloom") {
-      const timer = window.setTimeout(() => setPhase("page"), 2800);
+      const timer = window.setTimeout(() => setPhase("page"), 3000);
       return () => window.clearTimeout(timer);
     }
 
@@ -236,7 +230,7 @@ function App() {
   }, [endingVisible]);
 
   function openHeart() {
-    setPhase("opening");
+    setPhase("bloom");
   }
 
   function getPhoto(index) {
@@ -249,9 +243,7 @@ function App() {
     ));
   }
 
-  if (phase === "welcome" || phase === "opening") {
-    return <WelcomeScreen isOpening={phase === "opening"} onOpen={openHeart} />;
-  }
+  if (phase === "welcome") return <WelcomeScreen onOpen={openHeart} />;
   if (phase === "bloom") return <BloomScreen />;
 
   return (
