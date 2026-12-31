@@ -68,7 +68,7 @@ function WelcomeScreen({ onOpen }) {
         >
           <HeartIcon />
         </button>
-        <h1>Someone made something for you</h1>
+        <h1>Something for you My Love</h1>
         <p>Tap the heart to open</p>
       </div>
     </main>
